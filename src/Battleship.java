@@ -5,6 +5,7 @@
 //For now each side's ships are loaded from a test board file.
 
 //Holds the two players and runs the turns until one side is sunk.
+//BattleshipGUI uses the same game through the public methods below.
 
 public class Battleship {
 
@@ -44,7 +45,7 @@ public class Battleship {
 
         while (!gameOver) {
             displayBoards(false);
-            human.takeTurn(computer);
+            System.out.println(human.takeTurn(computer));
 
             //If your shot hit the computer's last ship cell you win, otherwise
             //the computer takes its shot and may hit your last ship cell.
@@ -54,7 +55,7 @@ public class Battleship {
                 gameOver = true;
             }
             else {
-                computer.takeTurn(human);
+                System.out.println(computer.takeTurn(human));
                 gameOver = human.hasLost();
             }
             System.out.println();
@@ -96,6 +97,57 @@ public class Battleship {
         System.out.println();
 
         return;
+    }
+
+
+    //Fires your shot at target on the computer's board.
+    //Returns a message saying where the shot went and whether it hit.
+    //Used by BattleshipGUI, where your shots come from clicks.
+
+    public String fireAtComputer(Coordinate target) {
+
+        return human.fireAt(computer, target);
+    }
+
+
+    //Lets the computer pick a cell on your board and fire at it.
+    //Returns a message saying where the shot went and whether it hit.
+
+    public String computerTakeTurn() {
+
+        return computer.takeTurn(human);
+    }
+
+
+    //Returns true once every one of your ship cells has been hit.
+
+    public boolean humanHasLost() {
+
+        return human.hasLost();
+    }
+
+
+    //Returns true once every one of the computer's ship cells has been hit.
+
+    public boolean computerHasLost() {
+
+        return computer.hasLost();
+    }
+
+
+    //Returns the code stored in one cell of your board.
+
+    public String getHumanCellCode(Coordinate cell) {
+
+        return human.getCellCode(cell);
+    }
+
+
+    //Returns the code stored in one cell of the computer's board.
+
+    public String getComputerCellCode(Coordinate cell) {
+
+        return computer.getCellCode(cell);
     }
 
 
