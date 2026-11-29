@@ -20,10 +20,13 @@ bin/        compiled .class files (not committed)
 | `src/HumanPlayer.java` | A player whose shots are typed on the console |
 | `src/ComputerPlayer.java` | A player whose shots are picked at random |
 | `src/Battleship.java` | Runs a console game, you against the computer |
+| `src/BattleshipGUI.java` | Runs the game in a window: your board on the left, click the computer's board to fire |
+| `src/FireListener.java` | Handles a click on one square of the computer's board |
 | `src/CoordinateTester.java`, `src/PlayerTester.java` | Quick checks for the classes above |
 | `testfile1.txt`, `testfile2.txt` | Test boards (`0` ocean, `*` ship), one full fleet each |
+| `battleshipicon.png` | The window icon |
 
-More classes are going to be added later! (ships, board, GUI).
+More classes are going to be added later! (ships, board).
 
 ## Compile and run
 
@@ -36,7 +39,14 @@ java -cp bin Battleship
 
 Type a row and a column (for example `3 7`) to fire. You and the computer
 take turns, one shot each. On screen `~` is ocean, `*` is a ship, `X` is a
-hit and `O` is a miss. To run the testers instead:
+hit and `O` is a miss. To play in a window instead:
+
+```
+java -cp bin BattleshipGUI
+```
+
+Gray squares are your ships, a red `X` is a hit and a white `O` is a miss.
+To run the testers:
 
 ```
 java -cp bin CoordinateTester

@@ -1,259 +1,292 @@
 //Nathan Todd, Lucas, Alexander Aguilar
 //CSC 331
-//Program: Battleship
-//Runs a game of Battleship on the console, you against the computer now with SWING supported GUI
+//Program: BattleshipGUI
+//Runs Battleship in a window made with Swing, you against the computer.
+//Your board is on the left; click a square on the computer's board to fire.
 
-
-//Holds the two players and runs the turns until one side is sunk.
 import javax.swing.*;
 import java.awt.*;
 
-// creates and manages graphical interface VIA Java Swing
+//Creates and manages the game window. Holds the buttons for both boards and
+//the status message, and passes each shot to the Battleship game.
+
 public class BattleshipGUI {
 
-    // holds the clickable buttons that makeup all possible ship
-    // coordinates for the player
-    private JButton[][] humanButtons =
-            new JButton[GameDefaults.BOARD_SIZE][GameDefaults.BOARD_SIZE];
+    //The size of the game window, in pixels.
 
-    // holds the clickable buttons that makeup all possible ship
-    // coordinates for the computer
-    private JButton[][] computerButtons =
-            new JButton[GameDefaults.BOARD_SIZE][GameDefaults.BOARD_SIZE];
+    private static final int WINDOW_WIDTH = 950;
+    private static final int WINDOW_HEIGHT = 600;
 
-    // displays message describing who's turn it is and
-    // winner status
+    //The space around the status message and boards, between the two boards,
+    //and between the squares of one board, in pixels.
+
+    private static final int WINDOW_GAP = 10;
+    private static final int BOARD_GAP = 15;
+    private static final int SQUARE_GAP = 3;
+
+    //The size of the X and O shown on hit and miss squares.
+
+    private static final int SQUARE_FONT_SIZE = 18;
+
+    //The color of each kind of square.
+
+    private static final Color OCEAN_COLOR = Color.CYAN;
+    private static final Color SHIP_COLOR = Color.GRAY;
+    private static final Color HIT_COLOR = Color.RED;
+    private static final Color MISS_COLOR = Color.WHITE;
+
+    //The board files for each side and the window icon, read from the project folder.
+
+    private static final String HUMAN_FILE = "testfile1.txt";
+    private static final String COMPUTER_FILE = "testfile2.txt";
+    private static final String ICON_FILE = "battleshipicon.png";
+
+    //The buttons that make up every square of the human player's board.
+
+    private JButton[][] humanButtons = new JButton[GameDefaults.BOARD_SIZE][GameDefaults.BOARD_SIZE];
+
+    //The buttons that make up every square of the computer's board.
+
+    private JButton[][] computerButtons = new JButton[GameDefaults.BOARD_SIZE][GameDefaults.BOARD_SIZE];
+
+    //Displays whose turn it is, what each shot hit and who won.
+
     private JLabel statusLabel;
 
-    // connect the GUI to battleship logic
+    //Connects the GUI to the Battleship game logic.
+
     private Battleship game;
 
-    // initializes the game, creates both player boards
-    // and displays GUI
+    //Constructor: creates the game, builds both boards and shows the window.
+    //Throws an Exception if a board file is missing or has a mistake.
+
     public BattleshipGUI() throws Exception {
 
-        // Create the game using the two board files.
-        game = new Battleship("testfile1.txt", "testfile2.txt");
+        //Create the game using the two board files.
 
-        // creates main game window which display GUI
+        game = new Battleship(HUMAN_FILE, COMPUTER_FILE);
+
+        //Create the main game window and set its icon. On a Mac the
+        //Dock icon is set separately.
+
         JFrame frame = new JFrame("Battleship");
-
-        //sets window icon
-        ImageIcon icon = new ImageIcon("battleshipicon.png");
+        ImageIcon icon = new ImageIcon(ICON_FILE);
         frame.setIconImage(icon.getImage());
 
-        //MAC icon update
-        if (Taskbar.isTaskbarSupported()) {
-            Taskbar taskbar = Taskbar.getTaskbar();
-            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
-                taskbar.setIconImage(icon.getImage()); // Updates the macOS Dock icon
-            }
+        if (Taskbar.isTaskbarSupported()
+                && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
+            Taskbar.getTaskbar().setIconImage(icon.getImage());
         }
 
-        // arranges game window components according to
-        // specified dimensions
-        frame.setLayout(new BorderLayout(10, 10));
+        //Show the turn message at the top of the window.
 
-        // creates message to be displayed at top of game
-        // window announcing the player's turn
+        frame.setLayout(new BorderLayout(WINDOW_GAP, WINDOW_GAP));
         statusLabel = new JLabel("Your turn! Choose a square on the computer's board.",
                 SwingConstants.CENTER);
-
-        // displays turn status at top of game window
         frame.add(statusLabel, BorderLayout.NORTH);
 
-        // Create the two boards.
-        JPanel boardsPanel = new JPanel(new GridLayout(1, 2, 15, 10));
+        //Create a panel for each board with a title above it.
 
-        // creates two separate panels to hold the player
-        // grid and computer grid
         JPanel humanPanel = new JPanel(new BorderLayout());
+        humanPanel.add(new JLabel("Your Board", SwingConstants.CENTER), BorderLayout.NORTH);
+        humanPanel.add(buildBoard(humanButtons, false), BorderLayout.CENTER);
+
         JPanel computerPanel = new JPanel(new BorderLayout());
+        computerPanel.add(new JLabel("Computer's Board", SwingConstants.CENTER), BorderLayout.NORTH);
+        computerPanel.add(buildBoard(computerButtons, true), BorderLayout.CENTER);
 
-        // adds title to top of player panel
-        humanPanel.add(new JLabel("Your Board", SwingConstants.CENTER),
-                BorderLayout.NORTH);
+        //Place the two boards side by side in the center of the window.
 
-        // adds title to top of computer panel
-        computerPanel.add(new JLabel("Computer's Board", SwingConstants.CENTER),
-                BorderLayout.NORTH);
+        JPanel boardsPanel = new JPanel(new GridLayout(1, 2, BOARD_GAP, WINDOW_GAP));
+        boardsPanel.add(humanPanel);
+        boardsPanel.add(computerPanel);
+        frame.add(boardsPanel, BorderLayout.CENTER);
 
-        // creates 10 x 10 grid area for both players
-        JPanel humanBoard = new JPanel(new GridLayout(10, 10, 3, 3));
-        JPanel computerBoard = new JPanel(new GridLayout(10, 10, 3, 3));
+        //Color both boards, then size, center and show the window.
+        //Closing the window ends the program.
 
-        // Create the 100 squares for each board.
-        for (int row = 0; row < GameDefaults.BOARD_SIZE; row++) {
+        refreshBoards(false);
+        frame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
 
-            for (int column = 0; column < GameDefaults.BOARD_SIZE; column++) {
+        return;
+    }
 
-                // stores row and column for button click actions
-                final int r = row;
-                final int c = column;
 
-                // Your board: shows your ships.
-                JButton humanSquare = new JButton();
+    //Makes one button for every square, stores it in buttons and lays the
+    //buttons out in a grid. When clickable is true each button gets a
+    //FireListener, otherwise it is turned off so it cannot be clicked.
+    //Returns the panel that holds the board.
 
-                // displays button's designated background colors
-                humanSquare.setOpaque(true);
-                humanSquare.setContentAreaFilled(true);
+    private JPanel buildBoard(JButton[][] buttons, boolean clickable) {
+        JPanel boardPanel = new JPanel(new GridLayout(GameDefaults.BOARD_SIZE,
+                GameDefaults.BOARD_SIZE, SQUARE_GAP, SQUARE_GAP));
 
-                // prevents player from clicking on own board
-                humanSquare.setEnabled(false);
+        //Create the 100 squares, row by row.
 
-                // differentiates between buttons containing a
-                // ship segment and empty spaces for human player's
-                // board
-                if (game.humanHasShipAt(row, column)) {
-                    humanSquare.setText("S");
-                    humanSquare.setBackground(Color.LIGHT_GRAY);
-                } else {
-                    humanSquare.setBackground(Color.CYAN);
+        for (int row = 0; row < buttons.length; row++) {
+            for (int column = 0; column < buttons[row].length; column++) {
+                JButton square = new JButton();
+
+                //Let the square show its background color and a bold X or O.
+                //The margin is removed so the letter fits inside the square.
+
+                square.setOpaque(true);
+                square.setFocusPainted(false);
+                square.setMargin(new Insets(0, 0, 0, 0));
+                square.setFont(new Font(Font.SANS_SERIF, Font.BOLD, SQUARE_FONT_SIZE));
+
+                //Squares on the computer's board fire at their own cell when
+                //clicked. Squares on your own board cannot be clicked.
+
+                if (clickable) {
+                    square.addActionListener(new FireListener(this, new Coordinate(row, column)));
+                }
+                else {
+                    square.setEnabled(false);
                 }
 
-                // stores button and adds to human player's board
-                humanButtons[row][column] = humanSquare;
-                humanBoard.add(humanSquare);
-
-                // Computer's board: hides the computer's ships.
-                JButton computerSquare = new JButton();
-
-                // makes all buttons from computer's board display
-                // cyan background until a fire action is taken
-                computerSquare.setOpaque(true);
-                computerSquare.setContentAreaFilled(true);
-                computerSquare.setBackground(Color.CYAN);
-
-                // calls human turn when player clicks a square
-                computerSquare.addActionListener(e -> humanTurn(r, c));
-
-                // adds each completed board to its corresponding panel
-                computerButtons[row][column] = computerSquare;
-                computerBoard.add(computerSquare);
+                buttons[row][column] = square;
+                boardPanel.add(square);
             }
         }
 
-        // adds each completed board to its respective panel
-        humanPanel.add(humanBoard, BorderLayout.CENTER);
-        computerPanel.add(computerBoard, BorderLayout.CENTER);
-
-        // positions player and computer panels side by side
-        boardsPanel.add(humanPanel);
-        boardsPanel.add(computerPanel);
-
-        // positions both grids at center of main game window
-        frame.add(boardsPanel, BorderLayout.CENTER);
-
-        // sets initial game window size and ends program when closed
-        frame.setSize(950, 600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        // centers gaming window when running program
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+        return boardPanel;
     }
 
-    // handles human player's turn for firing at computer's board
-    private void humanTurn(int row, int column) {
 
-        // holds hit or miss statues upon firing at selected
-        // location
-        String result = game.fireAtComputer(row, column);
+    //Handles the human player's turn: fires at target on the computer's
+    //board, then lets the computer fire back unless you already won.
+    //Called by FireListener when a square on the computer's board is clicked.
 
-        // updates corresponding square indicating a hit or miss
-        updateSquare(computerButtons[row][column], result);
+    public void humanTurn(Coordinate target) {
 
-        // prevents player from selecting the same square twice
-        computerButtons[row][column].setEnabled(false);
+        //Fire at the square, then turn it off so it cannot be picked twice.
 
-        // check whether human player sunk all computer ships
-        // and displays corresponding message on GUI for user
+        String turnMessage = game.fireAtComputer(target);
+        computerButtons[target.getRow()][target.getColumn()].setEnabled(false);
+
+        //If your shot sank the last computer ship cell you win, otherwise
+        //the computer takes its turn and may sink your last ship cell.
+
         if (game.computerHasLost()) {
-            statusLabel.setText("You sank all the computer's ships! You win!");
+            turnMessage = turnMessage + " You sank all the computer's ships! You win!";
+        }
+        else {
+            turnMessage = turnMessage + " " + game.computerTakeTurn();
+
+            if (game.humanHasLost()) {
+                turnMessage = turnMessage + " The computer sank all your ships. You lose!";
+            }
+        }
+
+        //Once either side has lost, stop all shots and show the computer's ships.
+
+        boolean gameOver = game.computerHasLost() || game.humanHasLost();
+
+        if (gameOver) {
             disableComputerBoard();
-            return;
         }
 
-        // updates displayed message indicating the computer's
-        // turn
-        statusLabel.setText("Computer's turn...");
+        statusLabel.setText(turnMessage);
+        refreshBoards(gameOver);
 
-        // starts computer's turn
-        computerTurn();
+        return;
     }
 
-    // handles computer's turn by selecting a random tile to fire at
-    private void computerTurn() {
 
-        // has computer select a random grid coordinate to fire
-        // at
-        Coordinate target = game.chooseComputerTarget();
+    //Colors both boards from the game. The computer's ships stay hidden
+    //until revealComputerShips is true at the end of the game.
 
-        // gets row and column coordinate of selected button
-        int row = target.getRow();
-        int column = target.getColumn();
+    private void refreshBoards(boolean revealComputerShips) {
 
-        // fires at selected location on human player's board
-        String result = game.fireComputerAtHuman(target);
+        //Color every square on both boards, row by row.
 
-        // updates human player's button color based on whether the
-        // shot had hit or missed a ship
-        updateSquare(humanButtons[row][column], result);
-
-        // check whether the computer has sunk all of the human player's
-        // ships and displays corresponding message on game window
-        if (game.humanHasLost()) {
-            statusLabel.setText("The computer sank all your ships. You lose!");
-            disableComputerBoard();
-            return;
-        }
-
-        // displays message indicating it is the human player's turn
-        statusLabel.setText("Your turn! Choose another square.");
-    }
-
-    // updates the boards button's text and color based on shot results
-    private void updateSquare(JButton square, String result) {
-
-        // displays result of taken shot
-        square.setText(result);
-
-        // determines resulting color of button for a hit or miss event
-        if (result.equals(GameDefaults.HIT_CODE)) {
-            square.setBackground(Color.GREEN);
-        } else {
-            square.setBackground(Color.RED);
-        }
-    }
-
-    // prevents players from taking further action once
-    // the game has ended
-    private void disableComputerBoard() {
-
-        // parses through each square on the computer's board
         for (int row = 0; row < GameDefaults.BOARD_SIZE; row++) {
             for (int column = 0; column < GameDefaults.BOARD_SIZE; column++) {
+                Coordinate cell = new Coordinate(row, column);
 
-                // prevents additions shots to be taken
+                updateSquare(humanButtons[row][column], game.getHumanCellCode(cell), true);
+                updateSquare(computerButtons[row][column], game.getComputerCellCode(cell),
+                        revealComputerShips);
+            }
+        }
+
+        return;
+    }
+
+
+    //Sets one square's color and text from its cell code: a red X for a hit,
+    //a white O for a miss, gray for a ship when showShip is true, and ocean
+    //for everything else.
+
+    private void updateSquare(JButton square, String cellCode, boolean showShip) {
+
+        //Pick the color and text that match the cell code.
+
+        if (cellCode.equals(GameDefaults.HIT_CODE)) {
+            square.setBackground(HIT_COLOR);
+            square.setText(GameDefaults.HIT_CODE);
+        }
+        else if (cellCode.equals(GameDefaults.MISS_CODE)) {
+            square.setBackground(MISS_COLOR);
+            square.setText(GameDefaults.MISS_CODE);
+        }
+        else if (cellCode.equals(GameDefaults.SHIP_CODE) && showShip) {
+            square.setBackground(SHIP_COLOR);
+            square.setText("");
+        }
+        else {
+            square.setBackground(OCEAN_COLOR);
+            square.setText("");
+        }
+
+        return;
+    }
+
+
+    //Turns off every square on the computer's board so no more shots can
+    //be taken once the game has ended.
+
+    private void disableComputerBoard() {
+
+        //Turn off each square, row by row.
+
+        for (int row = 0; row < computerButtons.length; row++) {
+            for (int column = 0; column < computerButtons[row].length; column++) {
                 computerButtons[row][column].setEnabled(false);
             }
         }
+
+        return;
     }
 
-    // starts Swing GUI and handles errors during initialization
+
+    //Starts the game window. If a board file is missing or has a mistake,
+    //shows the problem in a message box instead of crashing.
+
     public static void main(String[] args) {
 
-        // runs GUI on Swing's event-dispatch thread
-        SwingUtilities.invokeLater(() -> {
-            try {
+        //Use Java's own look on every computer. The Mac and Windows looks
+        //ignore button colors, so the squares would not show their colors.
+        //Loading a board throws an Exception if its file is missing or wrong.
 
-                // creates and displays battleship GUI
-                new BattleshipGUI();
-            } catch (Exception e) {
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
 
-                // prints error message if GUI cannot start
-                e.printStackTrace();
-            }
-        });
+            //Squares that cannot be clicked still show a black X or O
+            //instead of the faint gray Swing normally uses.
+
+            UIManager.put("Button.disabledText", Color.BLACK);
+            new BattleshipGUI();
+        }
+        catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "The game could not start: " + ex.getMessage(),
+                    "Battleship", JOptionPane.ERROR_MESSAGE);
+        }
+
+        return;
     }
 }
