@@ -38,6 +38,18 @@ public class BattleshipGUI {
         // creates main game window which display GUI
         JFrame frame = new JFrame("Battleship");
 
+        //sets window icon
+        ImageIcon icon = new ImageIcon("battleshipicon.png");
+        frame.setIconImage(icon.getImage());
+
+        //MAC icon update
+        if (Taskbar.isTaskbarSupported()) {
+            Taskbar taskbar = Taskbar.getTaskbar();
+            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                taskbar.setIconImage(icon.getImage()); // Updates the macOS Dock icon
+            }
+        }
+
         // arranges game window components according to
         // specified dimensions
         frame.setLayout(new BorderLayout(10, 10));
